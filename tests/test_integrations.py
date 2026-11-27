@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from backend.app.models import IntegrationAuthType, IntegrationConfigRequest
-from backend.app.services.integrations import IntegrationError, IntegrationManager
+from backend.app.services.integrations import IntegrationError
 
 
 def install_transport(monkeypatch, handler) -> None:

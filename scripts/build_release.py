@@ -114,9 +114,7 @@ def _excluded(relative: Path) -> bool:
     for excluded in EXCLUDED_PATHS:
         if posix == excluded or posix.startswith(excluded + "/"):
             # The directory itself is kept (as an empty dir), its contents are not.
-            if posix.count("/") == excluded.count("/"):
-                return False
-            return True
+            return posix.count("/") != excluded.count("/")
     return False
 
 
@@ -278,6 +276,7 @@ def verify_extracted_imports(path: Path) -> list[str]:
                 "import backend.app.main as m; print('ROUTES', len(m.app.routes))",
             ],
             cwd=str(extracted),
+            check=False,
             capture_output=True,
             text=True,
             timeout=180,

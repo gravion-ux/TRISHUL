@@ -6,7 +6,11 @@ import sys
 
 import pytest
 
-from backend.app.services.tool_runner import ToolExecutionError, ToolPolicyError, ToolRunner
+from backend.app.services.tool_runner import (
+    ToolExecutionError,
+    ToolPolicyError,
+    ToolRunner,
+)
 
 
 def test_runner_rejects_binaries_outside_the_allowlist():

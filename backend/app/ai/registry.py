@@ -21,8 +21,7 @@ from backend.app.ai.providers.gemini import GeminiProvider
 from backend.app.ai.providers.ollama import OllamaProvider
 from backend.app.ai.providers.openai_compatible import OpenAICompatibleProvider
 from backend.app.core.config import Settings
-from backend.app.core.provider_catalog import DESCRIPTORS as DESCRIPTORS
-from backend.app.core.provider_catalog import PROVIDER_CATALOG as PROVIDER_CATALOG
+from backend.app.core.provider_catalog import DESCRIPTORS, PROVIDER_CATALOG
 from backend.app.core.secrets import CredentialStore, provider_secret_name
 from backend.app.core.security import api_key_hint
 from backend.app.core.storage import Storage

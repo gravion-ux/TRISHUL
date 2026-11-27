@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, ClassVar
 
 from backend.app.core.utils import redact, stable_id
 from backend.app.engine.base import AgentContext, BaseAgent
@@ -24,7 +24,7 @@ class DetectionAgent(BaseAgent):
 
     name = "DetectionAgent"
 
-    RISKY_PORTS: dict[int, Severity] = {
+    RISKY_PORTS: ClassVar[dict[int, Severity]] = {
         21: Severity.MEDIUM,
         23: Severity.HIGH,
         2375: Severity.CRITICAL,
@@ -35,7 +35,6 @@ class DetectionAgent(BaseAgent):
         11211: Severity.HIGH,
         3389: Severity.MEDIUM,
         5900: Severity.MEDIUM,
-        6379: Severity.HIGH,
         1433: Severity.HIGH,
         1521: Severity.LOW,
         2049: Severity.MEDIUM,

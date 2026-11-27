@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from typing import Any
 
 from backend.app.core.events import event_bus
@@ -57,10 +58,9 @@ class TaskManager:
             if not task or task.done():
                 return False
             task.cancel()
-            try:
+            # The task was cancelled on purpose; its outcome is recorded below.
+            with contextlib.suppress(asyncio.CancelledError, Exception):
                 await task
-            except (asyncio.CancelledError, Exception):  # noqa: BLE001
-                pass
             scan = self.storage.get_scan(scan_id)
             if scan and scan.status not in {ScanStatus.COMPLETED, ScanStatus.FAILED}:
                 scan.status = ScanStatus.CANCELLED

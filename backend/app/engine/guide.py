@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from backend.app.core.utils import stable_id, utcnow
 from backend.app.engine.base import AgentContext, BaseAgent
 from backend.app.models import Finding, GuideAction, GuideSession, GuideStep

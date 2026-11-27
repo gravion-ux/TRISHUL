@@ -5,13 +5,13 @@ the LOCAL and PROVIDER editions interchangeable at runtime.
 """
 
 from backend.app.ai.base import AIProvider, AIRequest, AIResponse, ProviderError
-from backend.app.ai.registry import AIManager, PROVIDER_CATALOG
+from backend.app.ai.registry import PROVIDER_CATALOG, AIManager
 
 __all__ = [
+    "PROVIDER_CATALOG",
     "AIManager",
     "AIProvider",
     "AIRequest",
     "AIResponse",
-    "PROVIDER_CATALOG",
     "ProviderError",
 ]

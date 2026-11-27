@@ -131,8 +131,10 @@ class PoCEngine(BaseAgent):
             steps = [
                 f"Confirm `{url}` is inside the approved scope of this engagement.",
                 f"Replay `{request_example}` from a clean, authenticated-free session.",
-                "Capture the response status line, the relevant headers and the minimal "
-                "response snippet that proves the issue.",
+                (
+                    "Capture the response status line, the relevant headers and the minimal "
+                    "response snippet that proves the issue."
+                ),
                 "Repeat the request once to confirm the behaviour is stable and not transient.",
             ]
             impact = (

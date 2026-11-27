@@ -15,7 +15,6 @@ import httpx
 import pytest
 import yaml
 
-from backend.app.ai.registry import AIManager
 from backend.app.core.config import Settings, reload_settings
 from backend.app.core.provider_catalog import descriptor_for
 from backend.app.models import ProviderConfigRequest, ProviderEdition, ProviderKind

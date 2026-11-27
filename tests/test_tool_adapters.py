@@ -24,7 +24,6 @@ from backend.app.services.tool_adapters import (
 )
 from backend.app.services.tool_runner import CompletedCommand, ToolExecutionError
 
-
 # ---------------------------------------------------------------------------
 # Test doubles
 # ---------------------------------------------------------------------------

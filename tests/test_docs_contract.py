@@ -11,12 +11,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / "docs" / "API-CONTRACT.md"
 
-TABLE_ROW = re.compile(r"^\|\s*(GET|POST|PUT|DELETE|PATCH)\s*\|\s*`([^`]+)`", re.M)
+TABLE_ROW = re.compile(r"^\|\s*(GET|POST|PUT|DELETE|PATCH)\s*\|\s*`([^`]+)`", re.MULTILINE)
 INLINE = re.compile(r"\b(GET|POST|PUT|DELETE|PATCH)\s+(/api/[A-Za-z0-9_\-/{}/\.]+)")
 
 

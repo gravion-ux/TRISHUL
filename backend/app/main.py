@@ -10,14 +10,21 @@ from __future__ import annotations
 import argparse
 import asyncio
 import hmac
-import os
 import uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Any
 
 import uvicorn
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
+from fastapi import (
+    Depends,
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -30,14 +37,13 @@ from backend.app.core.secrets import CredentialStore
 from backend.app.core.security import (
     RateLimiter,
     TokenManager,
-    api_key_hint,
     ensure_admin_credentials,
     hash_password,
     verify_password,
 )
 from backend.app.core.storage import Storage
 from backend.app.core.url_guard import UrlGuardError
-from backend.app.core.utils import redact, utcnow
+from backend.app.core.utils import redact
 from backend.app.engine.base import Adapters
 from backend.app.engine.master import MasterAgent
 from backend.app.engine.tasks import TaskManager
@@ -47,7 +53,6 @@ from backend.app.models import (
     ChatResponse,
     DeleteResponse,
     EnrichmentResponse,
-    GuideAction,
     GuideActionRequest,
     GuideRequest,
     HealthResponse,
@@ -218,7 +223,7 @@ async def require_auth(request: Request) -> str:
     if payload is None:
         raise HTTPException(status_code=401, detail="Invalid or expired access token.")
 
-    allowed, remaining, retry_after = rate_limiter.allow(
+    allowed, _remaining, retry_after = rate_limiter.allow(
         f"{payload.get('sub', 'user')}:{_client_key(request)}"
     )
     if not allowed:
@@ -454,7 +459,7 @@ async def list_provider_models(
         models = await ai_manager.list_models(kind=kind, base_url=base_url)
     except UrlGuardError as exc:
         raise HTTPException(status_code=400, detail=redact(str(exc))) from exc
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise HTTPException(status_code=502, detail=redact(str(exc))) from exc
     return {"models": models}
 
@@ -494,7 +499,6 @@ async def chat(request: ChatRequest, _user: str = Auth):
         if part
     )
 
-    config = ai_manager.current_config()
     try:
         from backend.app.ai.base import AIRequest
 
@@ -591,7 +595,7 @@ async def invoke_integration(
 ):
     try:
         return await integration_manager.invoke(name, params or {})
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise HTTPException(status_code=502, detail=redact(str(exc))) from exc
 
 
@@ -636,16 +640,14 @@ async def scan_events(websocket: WebSocket, scan_id: str):
     await websocket.accept()
     queue = event_bus.subscribe(scan_id)
     try:
-        scan = storage.get_scan(scan_id)
-        if scan:
-            await websocket.send_json({"type": "snapshot", "scan": scan.model_dump(mode="json")})
-        while True:
-            event = await queue.get()
-            await websocket.send_json(event)
-    except WebSocketDisconnect:
-        pass
-    except Exception:  # noqa: BLE001 - a broken socket must not raise into the app
-        pass
+        # A broken socket must not raise into the app; disconnects are expected.
+        with suppress(WebSocketDisconnect, Exception):
+            scan = storage.get_scan(scan_id)
+            if scan:
+                await websocket.send_json({"type": "snapshot", "scan": scan.model_dump(mode="json")})
+            while True:
+                event = await queue.get()
+                await websocket.send_json(event)
     finally:
         event_bus.unsubscribe(scan_id, queue)
 

@@ -22,7 +22,11 @@ import httpx
 import pytest
 
 from backend.app.ai.providers.openai_compatible import OpenAICompatibleProvider
-from backend.app.core.url_guard import UrlGuard, UrlGuardError, request_with_safe_redirects
+from backend.app.core.url_guard import (
+    UrlGuard,
+    UrlGuardError,
+    request_with_safe_redirects,
+)
 from backend.app.models import (
     IntegrationAuthType,
     IntegrationConfigRequest,
@@ -182,7 +186,7 @@ async def test_a_provider_does_not_follow_a_redirect_into_the_metadata_service(m
         base_url="https://api.openai.com/v1", model="gpt-4o-mini", api_key="sk-test"
     )
 
-    with pytest.raises(Exception):
+    with pytest.raises(UrlGuardError):
         await provider.list_models()
 
     assert seen == ["https://api.openai.com/v1/models"]

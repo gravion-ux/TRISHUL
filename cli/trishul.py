@@ -27,37 +27,35 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from backend.app.core.config import get_settings  # noqa: E402
-from backend.app.core.console import protect_streams, safe_write  # noqa: E402
-from backend.app.core.events import event_bus  # noqa: E402
-from backend.app.core.utils import redact  # noqa: E402
-from backend.app.main import (  # noqa: E402
+from backend.app.core.config import get_settings
+from backend.app.core.console import protect_streams, safe_write
+from backend.app.core.events import event_bus
+from backend.app.core.utils import redact
+from backend.app.main import (
     ai_manager,
     health_service,
     master_agent,
     storage,
     tool_registry,
 )
-from backend.app.models import GuideAction, ScanMode, ScanRequest  # noqa: E402
+from backend.app.models import GuideAction, ScanMode, ScanRequest
 
 # The banner is pure ASCII on purpose.  TRISHUL has to render identically on
 # a UTF-8 terminal, on a legacy Windows code page (cp437 / cp1252) and when
 # the output is piped into a log file, so it may not depend on any glyph
 # outside the 7-bit range.
-BANNER = "\n".join(
-    [
-        "",
-        "######## ########  ####  ######  ##     ## ##     ## ##",
-        "   ##    ##     ##  ##  ##    ## ##     ## ##     ## ##",
-        "   ##    ##     ##  ##  ##       ##     ## ##     ## ##",
-        "   ##    ########   ##   ######  ######### ##     ## ##",
-        "   ##    ##   ##    ##        ## ##     ## ##     ## ##",
-        "   ##    ##    ##   ##  ##    ## ##     ## ##     ## ##",
-        "   ##    ##     ## ####  ######  ##     ##  #######  ########",
-        "",
-        "  Authorized security testing platform - Local and Provider editions",
-        "",
-    ]
+BANNER = (
+    ''
+    "\n" + '######## ########  ####  ######  ##     ## ##     ## ##'
+    "\n" + '   ##    ##     ##  ##  ##    ## ##     ## ##     ## ##'
+    "\n" + '   ##    ##     ##  ##  ##       ##     ## ##     ## ##'
+    "\n" + '   ##    ########   ##   ######  ######### ##     ## ##'
+    "\n" + '   ##    ##   ##    ##        ## ##     ## ##     ## ##'
+    "\n" + '   ##    ##    ##   ##  ##    ## ##     ## ##     ## ##'
+    "\n" + '   ##    ##     ## ####  ######  ##     ##  #######  ########'
+    "\n" + ''
+    "\n" + '  Authorized security testing platform - Local and Provider editions'
+    "\n" + ''
 )
 
 SAFETY_NOTICE = (
@@ -151,7 +149,7 @@ async def run_scan(args: argparse.Namespace) -> int:
     await master_agent.run_scan(scan.id)
     try:
         await asyncio.wait_for(event_task, timeout=5)
-    except (asyncio.TimeoutError, asyncio.CancelledError):
+    except (TimeoutError, asyncio.CancelledError):
         event_task.cancel()
 
     completed = storage.get_scan(scan.id)

@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from backend.app.ai.base import AIRequest, AIResponse
+from backend.app.core.utils import utcnow
 from backend.app.engine.base import AgentContext
 from backend.app.engine.detection import DetectionAgent
 from backend.app.engine.guide import GuideEngine
@@ -33,8 +34,6 @@ from backend.app.models import (
     ScanStatus,
     Severity,
 )
-from backend.app.core.utils import utcnow
-
 
 # ---------------------------------------------------------------------------
 # Test doubles

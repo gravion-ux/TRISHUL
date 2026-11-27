@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 from backend.app.engine.base import AgentContext, BaseAgent
-from backend.app.models import ScanRecord
 
 
 class ReconAgent(BaseAgent):

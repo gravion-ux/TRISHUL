@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from backend.app.models import (
     Evidence,
@@ -17,7 +17,7 @@ from backend.app.models import (
 
 
 def _scan(scan_id: str, target: str = "example.com") -> ScanRecord:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return ScanRecord(
         id=scan_id,
         target=target,
@@ -118,7 +118,7 @@ def test_guide_roundtrip(storage):
         scan_id="scan-1",
         finding_id="finding-abc",
         steps=[GuideStep(index=0, instruction="Check the scope")],
-        updated_at=datetime.now(timezone.utc),
+        updated_at=datetime.now(UTC),
     )
     storage.save_guide(guide)
     loaded = storage.get_guide("guide-1")

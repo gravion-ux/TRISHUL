@@ -66,12 +66,11 @@ class ReasoningEngine(BaseAgent):
             )
             existing.verified = existing.verified or finding.verified
             existing.ai_adjusted = existing.ai_adjusted or finding.ai_adjusted
-            if existing.severity != finding.severity:
-                # Keep the more severe of the two.
-                if self.severity_rank(finding.severity.value) > self.severity_rank(
-                    existing.severity.value
-                ):
-                    existing.severity = finding.severity
+            # Keep the more severe of the two.
+            if existing.severity != finding.severity and self.severity_rank(
+                finding.severity.value
+            ) > self.severity_rank(existing.severity.value):
+                existing.severity = finding.severity
         return list(merged.values())
 
     # -- AI pass -----------------------------------------------------------

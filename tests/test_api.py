@@ -477,17 +477,18 @@ def test_chat_accepts_history(client, auth_headers, monkeypatch):
 
 
 def test_websocket_rejects_a_missing_token(client):
-    with pytest.raises(WebSocketDisconnect) as excinfo:
-        with client.websocket_connect("/ws/scans/whatever"):
-            pass
+    with pytest.raises(WebSocketDisconnect) as excinfo, client.websocket_connect(
+        "/ws/scans/whatever"
+    ):
+        pass
 
     assert excinfo.value.code == 4401
 
 
 def test_websocket_streams_the_scan_snapshot(client, auth_token, auth_headers):
     from backend.app import main as main_module
-    from backend.app.models import ScanMode, ScanRecord
     from backend.app.core.utils import utcnow
+    from backend.app.models import ScanMode, ScanRecord
 
     now = utcnow()
     scan = ScanRecord(

@@ -35,8 +35,8 @@ RICH_GLYPHS = "\u2588\u2593\u2713\u2717\u2014\u2026\u26a0"
 REPLACEMENT = "?"
 
 __all__ = [
-    "RICH_GLYPHS",
     "REPLACEMENT",
+    "RICH_GLYPHS",
     "make_safe",
     "protect_streams",
     "safe_write",

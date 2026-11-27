@@ -68,8 +68,7 @@ class ToolRunner:
 
     def _assert_allowed(self, executable: str, resolved: str) -> None:
         name = Path(resolved).name.lower()
-        if name.endswith(".exe"):
-            name = name[:-4]
+        name = name.removesuffix(".exe")
         if name not in self.allowed_binaries:
             raise ToolPolicyError(
                 f"Refusing to execute {resolved!r}: only these binaries are permitted: "
@@ -133,7 +132,7 @@ class ToolRunner:
                 )
             else:
                 stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout)
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             await self._terminate(process)
             raise ToolExecutionError(
                 f"Command timed out after {timeout}s: {resolved}"
@@ -173,7 +172,7 @@ class ToolRunner:
                 return
         try:
             await asyncio.wait_for(process.wait(), timeout=10)
-        except (asyncio.TimeoutError, ProcessLookupError):
+        except (TimeoutError, ProcessLookupError):
             pass
 
     # -- discovery ---------------------------------------------------------

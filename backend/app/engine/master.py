@@ -31,7 +31,6 @@ from backend.app.engine.verification import VerificationAgent
 from backend.app.models import (
     GuideAction,
     GuideSession,
-    ScanMode,
     ScanRequest,
     ScanStatus,
 )
@@ -105,7 +104,6 @@ class MasterAgent:
 
     async def run_scan(self, scan_id: str) -> Any:
         """Execute the full pipeline for a scan."""
-        from backend.app.models import ScanRecord
 
         scan = self.storage.get_scan(scan_id)
         if not scan:

@@ -129,8 +129,8 @@ def test_an_import_leaves_the_credential_store_untouched(tmp_path):
 
 
 def test_starting_the_app_stores_a_verifiable_hash(tmp_path):
-    from backend.app.core.security import hash_password, verify_password
     from backend.app.core.secrets import CredentialStore
+    from backend.app.core.security import hash_password, verify_password
 
     store = CredentialStore(tmp_path / "credentials.enc")
     store.set("admin:password_hash", hash_password("the-operator-password"))
@@ -158,8 +158,8 @@ def test_starting_the_app_stores_a_verifiable_hash(tmp_path):
 
 def test_starting_the_app_repairs_a_hash_that_does_not_match(tmp_path):
     """A store corrupted by the old import-time write is repaired on start."""
-    from backend.app.core.security import hash_password, verify_password
     from backend.app.core.secrets import CredentialStore
+    from backend.app.core.security import hash_password, verify_password
 
     store = CredentialStore(tmp_path / "credentials.enc")
     # The hash an earlier version wrote while the test suite was running.
@@ -186,8 +186,8 @@ def test_starting_the_app_repairs_a_hash_that_does_not_match(tmp_path):
 
 
 def test_an_explicit_password_wins_over_the_credentials_file(tmp_path):
-    from backend.app.core.security import verify_password
     from backend.app.core.secrets import CredentialStore
+    from backend.app.core.security import verify_password
 
     store = CredentialStore(tmp_path / "credentials.enc")
 
@@ -211,8 +211,8 @@ def test_an_explicit_password_wins_over_the_credentials_file(tmp_path):
 
 
 def test_starting_the_app_does_not_rewrite_a_correct_hash(tmp_path):
-    from backend.app.core.security import hash_password
     from backend.app.core.secrets import CredentialStore
+    from backend.app.core.security import hash_password
 
     store = CredentialStore(tmp_path / "credentials.enc")
     store.set("admin:password_hash", hash_password("the-operator-password"))

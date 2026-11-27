@@ -193,4 +193,4 @@ def test_redaction_keeps_the_structure_intact():
 
 def _ctx(storage):
     """The detection agent does not read the context, so a stub is enough."""
-    return None
+    return

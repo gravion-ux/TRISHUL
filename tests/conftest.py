@@ -43,28 +43,28 @@ for _variable in (
     os.environ.pop(_variable, None)
 os.environ["TRISHUL_CONFIG"] = str(ROOT_DIR / "config" / "default.yaml")
 
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
-from backend.app.ai.registry import AIManager  # noqa: E402
-from backend.app.core.config import get_settings  # noqa: E402
-from backend.app.core.scope import ScopePolicy  # noqa: E402
-from backend.app.core.secrets import CredentialStore  # noqa: E402
-from backend.app.core.security import RateLimiter, hash_password  # noqa: E402
-from backend.app.core.storage import Storage  # noqa: E402
-from backend.app.engine.base import Adapters  # noqa: E402
-from backend.app.engine.master import MasterAgent  # noqa: E402
-from backend.app.engine.tasks import TaskManager  # noqa: E402
-from backend.app.services.health import HealthService  # noqa: E402
-from backend.app.services.integrations import IntegrationManager  # noqa: E402
-from backend.app.services.reporting import ReportingService  # noqa: E402
-from backend.app.services.tool_adapters import (  # noqa: E402
+from backend.app.ai.registry import AIManager
+from backend.app.core.config import get_settings
+from backend.app.core.scope import ScopePolicy
+from backend.app.core.secrets import CredentialStore
+from backend.app.core.security import RateLimiter, hash_password
+from backend.app.core.storage import Storage
+from backend.app.engine.base import Adapters
+from backend.app.engine.master import MasterAgent
+from backend.app.engine.tasks import TaskManager
+from backend.app.services.health import HealthService
+from backend.app.services.integrations import IntegrationManager
+from backend.app.services.reporting import ReportingService
+from backend.app.services.tool_adapters import (
     FfufAdapter,
     HttpxAdapter,
     NmapAdapter,
     NucleiAdapter,
 )
-from backend.app.services.tool_runner import ToolRunner  # noqa: E402
-from backend.app.services.tooling import ToolRegistry  # noqa: E402
+from backend.app.services.tool_runner import ToolRunner
+from backend.app.services.tooling import ToolRegistry
 
 
 @pytest.fixture()

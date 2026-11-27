@@ -7,9 +7,10 @@ endpoint was the cheapest way to grind the administrator password.
 
 from __future__ import annotations
 
+from conftest import TEST_PASSWORD
+
 from backend.app import main as main_module
 from backend.app.core.security import RateLimiter
-from conftest import TEST_PASSWORD
 
 
 class _FakeClient:

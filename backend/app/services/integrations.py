@@ -26,7 +26,11 @@ import httpx
 from backend.app.core.config import Settings
 from backend.app.core.secrets import CredentialStore, integration_secret_name
 from backend.app.core.storage import Storage
-from backend.app.core.url_guard import UrlGuard, UrlGuardError, request_with_safe_redirects
+from backend.app.core.url_guard import (
+    UrlGuard,
+    UrlGuardError,
+    request_with_safe_redirects,
+)
 from backend.app.core.utils import redact_text, utcnow_iso
 from backend.app.models import (
     IntegrationAuthType,

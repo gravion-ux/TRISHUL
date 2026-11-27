@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from backend.app.core.events import event_bus
+from backend.app.core.utils import utcnow
 from backend.app.models import (
     AiHealth,
     Evidence,
@@ -25,8 +26,6 @@ from backend.app.models import (
     Severity,
     ToolHealth,
 )
-from backend.app.core.utils import utcnow
-
 
 # ---------------------------------------------------------------------------
 # Argument parsing
