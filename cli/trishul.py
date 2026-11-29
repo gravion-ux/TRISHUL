@@ -192,6 +192,65 @@ async def run_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+async def run_targets_file(args: argparse.Namespace) -> int:
+    """Scan every authorized target in a file and write a categorised report."""
+    from backend.app.engine.targets import build_categorized_report, parse_targets
+
+    print_banner()
+    safe_write(SAFETY_NOTICE)
+    targets = parse_targets(args.targets_file)
+    if not targets:
+        print("No targets found in file.")
+        return 1
+    if not args.yes:
+        confirmation = input(
+            "Type YES to confirm you are authorised to scan every target in this file: "
+        ).strip()
+        if confirmation != "YES":
+            print("Authorization confirmation not provided. Exiting.")
+            return 1
+    note = args.auth_note or input(
+        "Authorization note (ticket / program / scope reference): "
+    ).strip()
+    if len(note) < 5:
+        print("Authorization note must be at least 5 characters.")
+        return 1
+
+    live_urls: list[str] = []
+    findings_by_target: dict[str, list] = {}
+    for target in targets:
+        request = ScanRequest(
+            target=target,
+            mode=ScanMode(args.mode),
+            authorized=True,
+            authorization_note=note,
+            thread_limit=args.threads,
+            timeout_seconds=args.timeout,
+        )
+        scan = master_agent.create_scan(request)
+        await master_agent.run_scan(scan.id)
+        completed = storage.get_scan(scan.id)
+        if completed is None:
+            findings_by_target[target] = []
+            continue
+        findings_by_target[target] = list(completed.findings)
+        recon = completed.artifacts.get("recon", {}) if isinstance(completed.artifacts, dict) else {}
+        for url in recon.get("live_urls", []) if isinstance(recon, dict) else []:
+            if url not in live_urls:
+                live_urls.append(url)
+        if completed.findings and target not in live_urls:
+            live_urls.append(target)
+        print(f"{target}: {completed.status.value}, {len(completed.findings)} findings")
+
+    report = build_categorized_report(targets, live_urls, findings_by_target)
+    if args.report_out:
+        Path(args.report_out).write_text(report, encoding="utf-8")
+        print(f"Report written: {args.report_out}")
+    else:
+        print(report)
+    return 0
+
+
 async def handle_guide(scan_id: str) -> None:
     """Walk the operator through the manual validation steps."""
     scan = storage.get_scan(scan_id)
@@ -415,6 +474,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--base-url", default="", help="Base URL used with --provider-set.")
     parser.add_argument("--api-key", default="", help="API key used with --provider-set (stored encrypted).")
     parser.add_argument("--edition", default="", choices=["", "local", "provider"], help="Edition used with --provider-set.")
+    parser.add_argument("--targets-file", default="", metavar="PATH", help="File with one authorized target per line; each target is scanned in order.")
+    parser.add_argument("--report-out", default="", metavar="PATH", help="Write the categorised live/dead target report to this file.")
     parser.add_argument("--update", action="store_true", help="Refresh nuclei templates and wordlists.")
     parser.add_argument("--version", action="store_true", help="Print the version and exit.")
     return parser
@@ -442,6 +503,12 @@ def main() -> None:
         raise SystemExit(run_provider(args))
     if args.update:
         raise SystemExit(run_update())
+    if args.targets_file:
+        try:
+            raise SystemExit(asyncio.run(run_targets_file(args)))
+        except KeyboardInterrupt:
+            print("\nInterrupted.")
+            raise SystemExit(130) from None
     if not args.target:
         parser.error("target is required (or use --health / --provider / --autofix)")
 
