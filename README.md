@@ -2,7 +2,7 @@
 
 # TRISHUL
 
-[![CI](https://github.com/gravion-ux/TRISHUL/actions/workflows/ci.yml/badge.svg)](https://github.com/gravion-ux/TRISHUL/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![CI](https://github.com/gravion-ux/TRISHUL/actions/workflows/ci.yml/badge.svg)](https://github.com/gravion-ux/TRISHUL/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) [![CodeQL](https://github.com/gravion-ux/TRISHUL/actions/workflows/codeql.yml/badge.svg)](https://github.com/gravion-ux/TRISHUL/actions/workflows/codeql.yml) [![Release](https://img.shields.io/github/v/release/gravion-ux/TRISHUL)](https://github.com/gravion-ux/TRISHUL/releases)
 
 **TRISHUL is an authorized-scope, AI-powered security testing platform.**
 
@@ -322,3 +322,55 @@ Both are expected to report no known vulnerabilities.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Case study
+
+**Problem.** Security testing platforms tend to optimise for scan
+breadth while treating authorisation as a disclaimer. For a tester,
+the costly failures are different: testing outside the agreed scope,
+findings nobody can reproduce, and reports that mix verified issues
+with noise.
+
+**Design decisions.**
+
+- **Authorisation is enforced in code.** The CLI requires an explicit
+  confirmation before any scan; the API requires an authorisation flag
+  plus a written note. Targets are resolved once and checked against
+  the authorised scope before any external binary runs, and private,
+  loopback, and link-local ranges are refused by default.
+- **Real tools, preserved evidence.** `httpx`, `nuclei`, `ffuf`, and
+  `nmap` run as real binaries and their raw output is kept as evidence
+  behind every finding.
+- **Eight-stage pipeline.** Recon, Scan, Fuzz, Detect, Verify, PoC,
+  Guide, Report — verification is a stage, not an afterthought, and
+  the guide engine produces manual reproduction steps instead of
+  exploiting findings itself.
+- **Policy over model output.** The model layer can rank, explain, and
+  draft guidance; it cannot widen scope, bypass a gate, or run a
+  command. Deterministic evidence scores are stored alongside model
+  verdicts so every decision stays auditable.
+- **Target-file workflow.** A single URL or a streamed target file is
+  separated into live/dead hosts, findings are categorised by impact
+  class (read/write/delete/upload-risk) from scan evidence only, and
+  the report file carries categorised links per target. Detection and
+  reporting only — no exploitation, no destructive actions.
+
+**Threat model and scope.** TRISHUL assumes the operator holds written
+authorisation for every target in scope. It is non-destructive by
+default and refuses out-of-scope targets before any tool executes.
+
+**Test strategy.** The Python suite (328 test functions across the
+backend and CLI) covers scope enforcement, pipeline stages, report
+rendering, and the target-file workflow; CI runs it with coverage and
+CodeQL on every push, and the dashboard is covered by its own build
+checks.
+
+**Measured outcomes.** Local full suite green; the target-file
+workflow separates live/dead targets and emits a categorised report
+from a single streamed input file. Release v2.0.0 is published.
+
+**One-command setup.**
+
+```bash
+pip install -r requirements.txt && python -m cli.trishul --help
+```
