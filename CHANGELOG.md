@@ -3,6 +3,13 @@
 All notable changes to TRISHUL are documented here. This project
 follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.2] - 2026-11-29
+
+### Added
+
+- Lint gate in CI, Makefile (`test`/`lint` targets), pull-request
+  template, and an FAQ/troubleshooting section in the README.
+
 ## [Unreleased]
 
 ### Added

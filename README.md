@@ -374,3 +374,21 @@ from a single streamed input file. Release v2.0.0 is published.
 ```bash
 pip install -r requirements.txt && python -m cli.trishul --help
 ```
+
+## FAQ and troubleshooting
+
+**How do I verify my install?** Run the test suite: `python -m pytest -q`.
+Every push runs the same suite in CI plus CodeQL and a lint gate.
+
+**A check fails locally but passes in CI (or the reverse).** Confirm
+you are on a supported runtime version, reinstall dependencies from a
+clean environment, and re-run. If it still differs, open a bug report
+with the exact command and output.
+
+**What scope is this tool for?** Authorised testing and research on
+systems you own or have written permission to test. The case study
+above states the exact scope boundary; nothing outside it is
+supported.
+
+**Where do I report a problem?** Use the issue templates in this
+repository. Security issues follow `SECURITY.md`.

@@ -1,0 +1,3 @@
+# Correctness gate: pyflakes findings and syntax errors fail CI.
+[lint]
+select = ["F", "E9"]
