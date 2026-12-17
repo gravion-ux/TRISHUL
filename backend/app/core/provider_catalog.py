@@ -96,6 +96,20 @@ PROVIDER_CATALOG: tuple[ProviderDescriptor, ...] = (
         supports_models_discovery=True,
         notes="OpenAI-compatible transport with a custom base URL and model.",
     ),
+    ProviderDescriptor(
+        kind=ProviderKind.GRAVION,
+        label="Gravion AI (local)",
+        edition=ProviderEdition.LOCAL,
+        default_base_url="",
+        default_model="gravion-shield",
+        requires_api_key=False,
+        supports_models_discovery=True,
+        notes=(
+            "In-process Gravion classifier models by Priyanshu Kumar Thakur; "
+            "no daemon, network or key. Install the gravion_ai package or set "
+            "the base URL to a local Gravion weights directory."
+        ),
+    ),
 )
 
 DESCRIPTORS: dict[ProviderKind, ProviderDescriptor] = {item.kind: item for item in PROVIDER_CATALOG}
@@ -103,7 +117,8 @@ DESCRIPTORS: dict[ProviderKind, ProviderDescriptor] = {item.kind: item for item 
 # Providers that run on the operator's own machine. The PROVIDER edition
 # prefers a hosted provider over one of these.
 LOCAL_PROVIDERS: frozenset[str] = frozenset(
-    {ProviderKind.OLLAMA.value, ProviderKind.LMSTUDIO.value, ProviderKind.LLAMACPP.value}
+    {ProviderKind.OLLAMA.value, ProviderKind.LMSTUDIO.value, ProviderKind.LLAMACPP.value,
+     ProviderKind.GRAVION.value}
 )
 
 

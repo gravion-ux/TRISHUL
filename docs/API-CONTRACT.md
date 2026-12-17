@@ -35,7 +35,7 @@ Error body shape for all errors: `{"detail": string}` (FastAPI standard).
 - `ScanStatus`: `"queued" | "running" | "completed" | "failed" | "cancelled"`
 - `GuideAction`: `"next" | "done" | "hint" | "retry"`
 - `ProviderEdition`: `"local" | "provider"`
-- `ProviderKind`: `"ollama" | "lmstudio" | "llamacpp" | "openai" | "anthropic" | "gemini" | "openai-compatible" | "custom"`
+- `ProviderKind`: `"ollama" | "lmstudio" | "llamacpp" | "gravion" | "openai" | "anthropic" | "gemini" | "openai-compatible" | "custom"`
 
 ## Models (TypeScript)
 
@@ -46,7 +46,7 @@ type ScanStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
 type GuideAction = "next" | "done" | "hint" | "retry";
 type ProviderEdition = "local" | "provider";
 type ProviderKind =
-  | "ollama" | "lmstudio" | "llamacpp"
+  | "ollama" | "lmstudio" | "llamacpp" | "gravion"
   | "openai" | "anthropic" | "gemini" | "openai-compatible" | "custom";
 
 interface Evidence {

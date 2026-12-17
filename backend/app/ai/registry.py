@@ -18,6 +18,7 @@ from typing import Any
 from backend.app.ai.base import AIProvider, AIRequest, AIResponse, ProviderError
 from backend.app.ai.providers.anthropic import AnthropicProvider
 from backend.app.ai.providers.gemini import GeminiProvider
+from backend.app.ai.providers.gravion import GravionProvider
 from backend.app.ai.providers.ollama import OllamaProvider
 from backend.app.ai.providers.openai_compatible import OpenAICompatibleProvider
 from backend.app.core.config import Settings
@@ -147,7 +148,8 @@ class AIManager:
         # The base URL is operator-supplied. Validate its shape before it is
         # persisted, so a metadata endpoint or a credential-bearing URL is
         # rejected instead of being saved and used later.
-        UrlGuard().check(base_url)
+        if kind != ProviderKind.GRAVION:
+            UrlGuard().check(base_url)
         model = request.model or descriptor.default_model
         timeout = request.timeout_seconds or current.timeout_seconds
 
@@ -193,6 +195,8 @@ class AIManager:
             return OllamaProvider(base_url=base_url, model=model, api_key=key, timeout=timeout)
         if kind == ProviderKind.ANTHROPIC:
             return AnthropicProvider(base_url=base_url, model=model, api_key=key, timeout=timeout)
+        if kind == ProviderKind.GRAVION:
+            return GravionProvider(base_url=base_url, model=model, api_key=key, timeout=timeout)
         if kind == ProviderKind.GEMINI:
             return GeminiProvider(base_url=base_url, model=model, api_key=key, timeout=timeout)
         # openai, lmstudio, llamacpp, openai-compatible and custom all speak

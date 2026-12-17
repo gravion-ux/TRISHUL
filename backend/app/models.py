@@ -67,6 +67,7 @@ class ProviderKind(str, Enum):
     GEMINI = "gemini"
     OPENAI_COMPATIBLE = "openai-compatible"
     CUSTOM = "custom"
+    GRAVION = "gravion"
 
 
 class IntegrationAuthType(str, Enum):

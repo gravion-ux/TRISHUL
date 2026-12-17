@@ -241,7 +241,7 @@ touches the security engine, the agents or the tool adapters.
                      +---------------------+
 ```
 
-Provider kinds (`ProviderKind`): `ollama`, `lmstudio`, `llamacpp`, `openai`, `anthropic`,
+Provider kinds (`ProviderKind`): `ollama`, `lmstudio`, `llamacpp`, `gravion`, `openai`, `anthropic`,
 `gemini`, `openai-compatible`, `custom`.
 
 The catalog that ships with TRISHUL:

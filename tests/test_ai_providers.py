@@ -226,3 +226,81 @@ def test_provider_kinds_are_distinct():
     assert AnthropicProvider.kind == ProviderKind.ANTHROPIC
     assert GeminiProvider.kind == ProviderKind.GEMINI
     assert OpenAICompatibleProvider.kind == ProviderKind.OPENAI_COMPATIBLE
+
+
+# -- Gravion AI (local classifier provider) --------------------------------
+
+import sys
+import types
+
+from backend.app.ai.providers.gravion import GravionProvider
+
+
+def _install_fake_gravion(monkeypatch, label="idor", confidence=0.91):
+    module = types.ModuleType("gravion_ai.core_model")
+    package = types.ModuleType("gravion_ai")
+
+    class FakeModel:
+        def __init__(self, artifact):
+            self.artifact = artifact
+
+        def score(self, prompt):
+            return (label, confidence) if "idor" in prompt.lower() else (None, 0.1)
+
+    module.GravionCoreLocalModel = FakeModel
+    package.core_model = module
+    monkeypatch.setitem(sys.modules, "gravion_ai", package)
+    monkeypatch.setitem(sys.modules, "gravion_ai.core_model", module)
+
+
+@pytest.mark.asyncio
+async def test_gravion_classifies_with_mock_weights(monkeypatch):
+    _install_fake_gravion(monkeypatch)
+    provider = GravionProvider(model="gravion-shield", weights_artifact={"mock": True})
+    response = await provider.complete(AIRequest(prompt="check this IDOR endpoint"))
+    assert response.text == "idor"
+    assert response.provider == "gravion"
+    assert response.raw["confidence"] == pytest.approx(0.91)
+
+
+@pytest.mark.asyncio
+async def test_gravion_json_mode(monkeypatch):
+    _install_fake_gravion(monkeypatch)
+    provider = GravionProvider(weights_artifact={"mock": True})
+    response = await provider.complete(
+        AIRequest(prompt="possible idor here", json_mode=True)
+    )
+    payload = json.loads(response.text)
+    assert payload == {"classification": "idor", "confidence": 0.91}
+
+
+@pytest.mark.asyncio
+async def test_gravion_no_confident_classification(monkeypatch):
+    _install_fake_gravion(monkeypatch)
+    provider = GravionProvider(weights_artifact={"mock": True})
+    with pytest.raises(ProviderError, match="no confident classification"):
+        await provider.complete(AIRequest(prompt="unrelated text"))
+
+
+@pytest.mark.asyncio
+async def test_gravion_missing_installation_is_clear_error(monkeypatch, tmp_path):
+    monkeypatch.setitem(sys.modules, "gravion_ai", None)
+    monkeypatch.delenv("GRAVION_WEIGHTS_DIR", raising=False)
+    provider = GravionProvider(base_url=str(tmp_path))
+    with pytest.raises(ProviderError, match="Gravion AI is not available"):
+        await provider.complete(AIRequest(prompt="idor"))
+    with pytest.raises(ProviderError, match="Gravion AI is not available"):
+        await provider.list_models()
+    reachable, message = await provider.health()
+    assert reachable is False
+    assert "Gravion AI is not available" in message
+
+
+@pytest.mark.asyncio
+async def test_gravion_lists_catalog_models(tmp_path):
+    (tmp_path / "models.json").write_text(
+        json.dumps({"models": [{"id": "gravion-shield"}, {"id": "gravion-core"}]})
+    )
+    provider = GravionProvider(base_url=str(tmp_path))
+    assert await provider.list_models() == ["gravion-shield", "gravion-core"]
+    assert GravionProvider.kind == ProviderKind.GRAVION

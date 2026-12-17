@@ -17,6 +17,7 @@ adapters or the pipeline — only the provider configuration changes.
 | `anthropic` | provider | `https://api.anthropic.com` | `claude-3-5-sonnet-latest` | `ANTHROPIC_API_KEY` | `GET /v1/models` |
 | `gemini` | provider | `https://generativelanguage.googleapis.com` | `gemini-2.0-flash` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` | `GET /v1beta/models` |
 | `openai-compatible` | provider | `http://localhost:8000/v1` | `local-model` | `OPENAI_API_KEY` or `TRISHUL_AI_API_KEY` | `GET /v1/models` |
+| `gravion` | local | *(local weights directory, optional)* | `gravion-shield` | — (no key) | in-process catalog |
 | `custom` | provider | `http://localhost:8080/v1` | `custom-model` | `TRISHUL_AI_API_KEY` | `GET /v1/models` |
 
 The local providers never require a key. The cloud providers always do.
@@ -261,3 +262,30 @@ Notes:
 | A different config file is being loaded | `TRISHUL_CONFIG` is set | `unset TRISHUL_CONFIG` or point it at the file you want |
 | Stored key stopped working | `data/.master_key` was replaced | Restore the original master key or re-enter the key |
 | Very slow first response | The model is being loaded into memory | Keep the model warm; raise `ai.timeout_seconds` if needed |
+
+
+---
+
+## Gravion AI (local)
+
+Gravion AI is TRISHUL's own local model family, by Priyanshu Kumar Thakur.
+It runs **in-process**: no daemon, no network, no API key. Its models are
+JSON-weights sparse n-gram classifiers; the security model is
+`gravion-shield`, and `gravion-core` / `gravion-chat` are also available.
+
+```bash
+trishul --provider-set gravion --model gravion-shield
+```
+
+Gravion is an optional dependency. Either install the `gravion_ai`
+package, or point the provider base URL (or `GRAVION_WEIGHTS_DIR`) at a
+local directory containing Gravion weights JSON files
+(`<model>-weights.json`, optionally under `data/`, plus `models.json`
+for discovery). If Gravion is not available, calls fail with a clear
+error and every other provider keeps working.
+
+Honest scope: a Gravion classifier returns a trained answer class with a
+confidence score — with JSON mode, `{"classification": ..., "confidence":
+...}` — not free-text generation. It fits structured classification and
+routing verdicts offline; for long-form generative analysis, switch to a
+generative provider.

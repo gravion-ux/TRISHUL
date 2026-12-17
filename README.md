@@ -10,7 +10,7 @@ TRISHUL ships in two editions that run the **same core codebase**:
 
 | | TRISHUL LOCAL | TRISHUL PROVIDER |
 |---|---|---|
-| AI runs on | Your machine (Ollama, LM Studio, llama.cpp) | Your provider account (OpenAI, Anthropic, Gemini, OpenAI-compatible, custom adapter) |
+| AI runs on | Your machine (Gravion AI, Ollama, LM Studio, llama.cpp) | Your provider account (OpenAI, Anthropic, Gemini, OpenAI-compatible, custom adapter) |
 | API key | Never required | You bring your own |
 | Network after install | Fully offline | Needs provider reachability |
 | Secrets stay | On your disk, encrypted at rest | On your disk, encrypted at rest; only the key hint leaves it |
