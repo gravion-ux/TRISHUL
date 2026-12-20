@@ -7,10 +7,11 @@ name: Gravion Bot
 # never run contributor build or test scripts in this job. Gravion Bot only
 # calls GitHub APIs and reads bounded diffs through the API.
 #
-# Known limitation (observed Dec 2026): some public repositories see
-# pull_request_target runs blocked/failing at startup. Keep the scheduled
-# sweep below as the fallback; it greets/labels/thanks with a delay instead
-# of the bot silently doing nothing.
+# Since 2 Dec 2026 GitHub blocks pull_request_target in public repos by
+# default (runs end in startup_failure, zero jobs). This repository allows
+# it for this file only via an Actions event policy scoped to
+# .github/workflows/gravion-bot.yml. The scheduled sweep below stays as a
+# fallback so the bot never silently does nothing.
 on:
   issues:
     types: [opened]
